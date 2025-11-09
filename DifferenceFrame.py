@@ -96,7 +96,9 @@ while True:
     frame_index =frame_index + 1
 
 capture.release()
+
 out.release()
 
 end_time = time.time()
 print("le tmeps passe en secondes est ",end_time-start_time)
+#le tmeps passe en secondes est  433.36449432373047
