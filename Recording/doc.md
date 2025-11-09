@@ -9,9 +9,15 @@ Make sure to install the needed dependencies
 sudo apt-get update -y
 sudo apt-get install -y libcamera-apps
 ```
-  
 
- ### Usage
+### Testing the Camera
+Before starting to record, you can verify that your camera is working properly by running the simple test command:
+```bash
+rpicam-hello
+```
+This command will display a preview window showing the camera feed. If you can see the camera output, your camera is working correctly.
+
+### Usage
 
 Run the script with Python and pass the required `--output_dir` plus any optional settings. Example:
 
