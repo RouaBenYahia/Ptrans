@@ -4,7 +4,7 @@ import time
 from tqdm import tqdm
 
 
-def difference_frame(video_path:str,dossier_sortie:str,motion_threshold=0.02,min_activity_frames=3,gap=180,history:int=300,varThresold:int=50):
+def difference_frame(video_path:str,dossier_sortie:str,motion_threshold=0.02,min_activity_frames=3,gap=1800,history:int=300,varThresold:int=50):
     #on fait un downsampling pour accelerer 
     resize_to = (80, 45)       
     cap = cv2.VideoCapture(video_path)
