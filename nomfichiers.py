@@ -1,9 +1,9 @@
 import os
 
-# Chemin vers ton dossier contenant les vidéos
+
 dossier_videos = "videos\\Ptrans\\recording_1080p"
 
-# Lister tous les fichiers du dossier
+
 tous_les_fichiers = os.listdir(dossier_videos)
 
 # Filtrer uniquement les fichiers .mp4
