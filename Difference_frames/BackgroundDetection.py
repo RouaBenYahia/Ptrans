@@ -20,7 +20,7 @@ def CaracteristiquesVideo(video_path):
     return fps, total_frames,frame_width, frame_height
 
 
-def detectActivityPeriod(video_path,motion_threshold=0.02,min_activity_frames=3,gap=1800,history=300,varThresold:int=50, resize_to: tuple[int,int] = (80, 45),seuil=200,maxvalue=255):
+def detectActivityPeriod(video_path,motion_threshold=motion_threshold,min_activity_frames=min_activity_frames,history=history,varThresold=varThresold, resize_to = resize_to,seuil=seuil,maxvalue=maxvalue):
     cap=cv2.VideoCapture(video_path)
     activity_periods = []
     motion_frames=[]
@@ -90,9 +90,9 @@ def detectActivityPeriod(video_path,motion_threshold=0.02,min_activity_frames=3,
   
 
     
-def RemplirFrames (video_path,gap=1800):
+def RemplirFrames (video_path,gap=gap):
     filled_frames = []    
-    motion_frames=detectActivityPeriod(video_path,motion_threshold=0.02,min_activity_frames=3,gap=1800,history=300,varThresold=50) 
+    motion_frames=detectActivityPeriod(video_path,motion_threshold=motion_threshold,min_activity_frames=min_activity_frames,history=history,varThresold=varThresold, resize_to = resize_to,seuil=seuil,maxvalue=maxvalue)
     current_frames = [motion_frames[0]]
     for i in range(1,len(motion_frames)):
         prev=current_frames[-1]
@@ -160,3 +160,12 @@ if __name__ == "__main__":
     main()
 
 
+
+
+#quand j'ai teste, le pc de l'ecole a fait un bruit enorme donc j'ai arrete l'execution
+#mais ça marche normalement !
+#ce que tu as à faire:
+#tester mais tu dois changer le path des fichiers(telecharge une video du dossier)
+#tester avec les 5 premieres fichiers
+#si besoin change les parametres de resize,history,seuil,maxvalue
+#pour telercharger les videos, run le fichier telechargement.py (run le le premier car ça prend un peu de temps)
