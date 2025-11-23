@@ -15,6 +15,8 @@ def repartir_et_calcul_moyenne(frame,nb_lignes:int=3,nb_colonnes:int=2):
     for i in range(nb_lignes):
         for j in range(nb_colonnes):
             partie=frame[i*partie_height:(i+1)*partie_height,j*partie_weight:(j+1*partie_weight)]
+            #Imprecision dans le découpage de la frame. Une sous partie devrait aller de i*partie_height/width à (i+1)* partie_height/width - 1
+
             moyenne=np.mean(partie)
             moyennes.append(moyenne)
     #print("les moyennes de cette frame ",frame,"sont",moyennes)

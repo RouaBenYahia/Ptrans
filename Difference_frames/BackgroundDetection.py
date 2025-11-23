@@ -1,10 +1,25 @@
 import cv2
 import numpy as np
 import time
+import pandas as pd
 from tqdm import tqdm
+import subprocess
 from parametres import *
 import os
 from parametres import *
+
+
+#sudo snap install ffmpeg
+def cut_ffmpeg(input:str, start:str, end:str, output:str):
+    cmd = [
+        "ffmpeg",
+        "-ss", start,
+        "-to", end,
+        "-i", input,
+        "-c", "copy",
+        output
+    ]
+    subprocess.run(cmd)
 
 
 def CaracteristiquesVideo(video_path):
@@ -98,12 +113,15 @@ def RemplirFrames (video_path,gap=gap):
         prev=current_frames[-1]
         curr=motion_frames[i]
         if curr-prev<=gap:
-            current_frames .extend(list(range(prev+1, curr+1)))
+            current_frames.extend(list(range(prev+1, curr+1)))
         elif curr-prev>= gap:
             filled_frames.append(current_frames)
             current_frames = [curr]
         else:
             # écart intermédiaire → continuer la même période
+
+            #Cet état ne peut jamais être atteint étant donné qu'il est déjà inclue dans les cas de figure précédent.
+            #Il peut donc être retiré.
             current_frames.append(curr)   
     filled_frames.append(current_frames)
 
@@ -114,7 +132,6 @@ def RemplirFrames (video_path,gap=gap):
 def productionVideos(video_path:str,dossier_sortie:str):
     _,fps,frame_width,frame_height=CaracteristiquesVideo(video_path)
     filled_frames=RemplirFrames(video_path,gap=1800)
-    cap = cv2.VideoCapture(video_path)
 
     # Parcourir chaque période dans filled_frames
     for vid_idx, period in enumerate(filled_frames):
@@ -123,17 +140,29 @@ def productionVideos(video_path:str,dossier_sortie:str):
 
         # Nom de sortie pour chaque vidéo
         out_path = f"{dossier_sortie}output_activity_{vid_idx+1}.mp4"
+        begin = pd.to_datetime(str(period[0]/fps),format='%M%S') 
+        end = pd.to_datetime(str(period[-1]/fps),format='%M%S') 
+
+        cut_ffmpeg(video_path,
+                    str(begin.hour)+":"+ str(begin.minute) + ":" + str(begin.second),
+                    str(end.hour)+":"+ str(end.minute) + ":" + str(end.second),
+                    out_path)
+
+        """
         out_vid = cv2.VideoWriter(out_path, cv2.CAP_OPENCV_MJPEG, fps, (frame_width, frame_height))
 
-        # On parcourt les indices de frames de cette période
+        
         for frame_num in period:
             cap.set(cv2.CAP_PROP_POS_FRAMES, frame_num)
             ret, frame = cap.read()
             if not ret:
                 continue
             out_vid.write(frame)
+        
 
         out_vid.release()
+
+        """
         print(f"Vidéo {vid_idx+1} créée : {out_path}")
 
     cap.release()   
@@ -143,16 +172,17 @@ def productionVideos(video_path:str,dossier_sortie:str):
 
 
 def main():
-    # c est  à changer 
-    dossier_videos = "/home/ETUDIANT/e24a519w/Bureau/Ptrans/ptrans-2024-2025/videos/Ptrans/recording_1080p"
-    #il faut tester tous les videos , au moins maintenant les 5 premiers 
+    dossier_videos = os.path.join(os.getcwd(),"Difference_frames/recording_1080p/")
+    output_path = os.path.join(os.getcwd(),"Difference_frames/output_activity/")
+
     tous_les_fichiers = os.listdir(dossier_videos)
-    liste_videos= [f for f in tous_les_fichiers if f.lower().endswith(".mp4")]
-    output_path = "output_activity.mp4"
-    start_time=time.time()  
-    productionVideos(video_path=video_path,dossier_sortie=sortie)
+    liste_videos = [dossier_videos + f for f in tous_les_fichiers if f.lower().endswith(".mp4")]
+    
+    start_time=time.time() 
+    productionVideos(video_path=liste_videos[0],dossier_sortie=output_path)
     end_time=time.time()
-    print("le code a duré",end_time-start_time)
+
+    print("Le code a duré",end_time-start_time)
 
 
 
