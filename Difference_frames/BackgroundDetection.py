@@ -1,7 +1,6 @@
 import cv2
 import numpy as np
 import time
-import pandas as pd
 from tqdm import tqdm
 import subprocess
 from parametres import *
@@ -10,7 +9,7 @@ import math
 from parametres import *
 
 
-# Sudo snap install ffmpeg
+# sudo snap install ffmpeg
 def cut_ffmpeg(input:str, start, end, output:str):
     cmd = [
         "ffmpeg",
@@ -30,10 +29,8 @@ def CaracteristiquesVideo(video_path):
    
     fps = cap.get(cv2.CAP_PROP_FPS)
     total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-    frame_width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
-    frame_height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     cap.release()
-    return fps, total_frames,frame_width, frame_height
+    return fps, total_frames
 
 
 def detectActivityPeriod(video_path,motion_threshold=motion_threshold,min_activity_frames=min_activity_frames,history=history,varThresold=varThresold, resize_to = resize_to,seuil=seuil,maxvalue=maxvalue):
@@ -44,11 +41,11 @@ def detectActivityPeriod(video_path,motion_threshold=motion_threshold,min_activi
     start_time = None
     frame_idx = 0
     active_frames = 0
-    fps,total_frames,_,_=CaracteristiquesVideo(video_path)   
+    fps,total_frames=CaracteristiquesVideo(video_path)   
 
     # On crée le progress bar pour mieux suivre l'évolution
     pbar = tqdm(total=total_frames, desc="Processing video")
-      # Appliquer l'algorithme 
+    # Appliquer l'algorithme 
     fgbg = cv2.createBackgroundSubtractorMOG2(history=history, varThreshold=varThresold,detectShadows=False)
     # On fait notre boucle
     while True:
@@ -57,27 +54,27 @@ def detectActivityPeriod(video_path,motion_threshold=motion_threshold,min_activi
             break
         pbar.update(1)
 
-        #on fait le downspaling 
+        # On fait le downspaling 
         frame_small = cv2.resize(frame, resize_to, interpolation=cv2.INTER_AREA)
-        #on utilise une couleur grise pour ne pas avoir 3 dimensions 
+        # On utilise une couleur grise pour ne pas avoir 3 dimensions 
         gray = cv2.cvtColor(frame_small, cv2.COLOR_BGR2GRAY)
 
-        #on applique la soustraction du background
+        # On applique la soustraction du background
         fgmask = fgbg.apply(gray)
 
-        # on nettoie le mask et on mesure la motion
+        # On nettoie le mask et on mesure la motion
 
         _, fgmask = cv2.threshold(fgmask, seuil,maxvalue, cv2.THRESH_BINARY)
         motion_ratio = np.sum(fgmask > 0) / fgmask.size
 
-        #on detecte les parties ou il y a une activité 
+        # On detecte les parties ou il y a une activité 
         if motion_ratio > motion_threshold:
             active_frames += 1
             if not is_active and active_frames >= min_activity_frames:
                 is_active = True
                 start_time = frame_idx / fps
             if is_active:
-                # ajouter à motion_frames l'index de la frame
+                # Ajouter à motion_frames l'index de la frame
                 motion_frames.append(frame_idx)
         else:
             if is_active and active_frames >= min_activity_frames:
@@ -88,11 +85,11 @@ def detectActivityPeriod(video_path,motion_threshold=motion_threshold,min_activi
 
         frame_idx += 1
 
-    # pour le end de la video
+    # Pour la fin de la video
     if is_active:
         activity_periods.append((start_time, frame_idx / fps))
 
-    # on libere 
+    # On libère la vidéo 
     cap.release()
     pbar.close()
 
@@ -117,21 +114,14 @@ def RemplirFrames (video_path,gap=gap):
             current_frames.extend(list(range(prev+1, curr+1)))
         elif curr-prev>= gap:
             filled_frames.append(current_frames)
-            current_frames = [curr]
-        else:
-            # écart intermédiaire → continuer la même période
-
-            #Cet état ne peut jamais être atteint étant donné qu'il est déjà inclue dans les cas de figure précédent.
-            #Il peut donc être retiré.
-            current_frames.append(curr)   
+            current_frames = [curr] 
     filled_frames.append(current_frames)
 
-    print(filled_frames)
     return filled_frames
 
 
 def productionVideos(video_path:str,dossier_sortie:str):
-    fps,total_frame, frame_width,frame_height=CaracteristiquesVideo(video_path)
+    fps,_=CaracteristiquesVideo(video_path)
     filled_frames=RemplirFrames(video_path,gap=1800)
 
     # Parcourir chaque période dans filled_frames
@@ -139,7 +129,7 @@ def productionVideos(video_path:str,dossier_sortie:str):
         if not period:
             continue
 
-        # Period begin and end in second approximated
+        # Le début et la fin de la période choisis de manière à bien encadrer l'action
         period_begin = math.floor(period[0]/fps) - 1
         period_end = math.floor(period[-1]/fps) + 2
 
