@@ -6,11 +6,12 @@ from tqdm import tqdm
 import subprocess
 from parametres import *
 import os
+import math
 from parametres import *
 
 
-#sudo snap install ffmpeg
-def cut_ffmpeg(input:str, start:str, end:str, output:str):
+# Sudo snap install ffmpeg
+def cut_ffmpeg(input:str, start, end, output:str):
     cmd = [
         "ffmpeg",
         "-ss", start,
@@ -45,11 +46,11 @@ def detectActivityPeriod(video_path,motion_threshold=motion_threshold,min_activi
     active_frames = 0
     fps,total_frames,_,_=CaracteristiquesVideo(video_path)   
 
-    # on crée le progress bar pour mieux suivre l'évolution
+    # On crée le progress bar pour mieux suivre l'évolution
     pbar = tqdm(total=total_frames, desc="Processing video")
-      #appliquer l'algorithme 
+      # Appliquer l'algorithme 
     fgbg = cv2.createBackgroundSubtractorMOG2(history=history, varThreshold=varThresold,detectShadows=False)
-    #on fait notre boucle
+    # On fait notre boucle
     while True:
         ret, frame = cap.read()
         if not ret:
@@ -130,7 +131,7 @@ def RemplirFrames (video_path,gap=gap):
 
 
 def productionVideos(video_path:str,dossier_sortie:str):
-    _,fps,frame_width,frame_height=CaracteristiquesVideo(video_path)
+    fps,total_frame, frame_width,frame_height=CaracteristiquesVideo(video_path)
     filled_frames=RemplirFrames(video_path,gap=1800)
 
     # Parcourir chaque période dans filled_frames
@@ -138,35 +139,20 @@ def productionVideos(video_path:str,dossier_sortie:str):
         if not period:
             continue
 
-        # Nom de sortie pour chaque vidéo
-        out_path = f"{dossier_sortie}output_activity_{vid_idx+1}.mp4"
-        begin = pd.to_datetime(str(period[0]/fps),format='%M%S') 
-        end = pd.to_datetime(str(period[-1]/fps),format='%M%S') 
+        # Period begin and end in second approximated
+        period_begin = math.floor(period[0]/fps) - 1
+        period_end = math.floor(period[-1]/fps) + 2
 
+        # Nom de sortie pour chaque vidéo
+        out_path = f"{dossier_sortie}{period_begin//60}:{period_begin%60}-{period_end//60}:{period_end%60}.mp4"
+
+        # Création de la vidéo coupé  
         cut_ffmpeg(video_path,
-                    str(begin.hour)+":"+ str(begin.minute) + ":" + str(begin.second),
-                    str(end.hour)+":"+ str(end.minute) + ":" + str(end.second),
+                    str(period_begin),
+                    str(period_end),
                     out_path)
 
-        """
-        out_vid = cv2.VideoWriter(out_path, cv2.CAP_OPENCV_MJPEG, fps, (frame_width, frame_height))
-
-        
-        for frame_num in period:
-            cap.set(cv2.CAP_PROP_POS_FRAMES, frame_num)
-            ret, frame = cap.read()
-            if not ret:
-                continue
-            out_vid.write(frame)
-        
-
-        out_vid.release()
-
-        """
         print(f"Vidéo {vid_idx+1} créée : {out_path}")
-
-    cap.release()   
-
 
 
 
@@ -188,14 +174,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-
-
-#quand j'ai teste, le pc de l'ecole a fait un bruit enorme donc j'ai arrete l'execution
-#mais ça marche normalement !
-#ce que tu as à faire:
-#tester mais tu dois changer le path des fichiers(telecharge une video du dossier)
-#tester avec les 5 premieres fichiers
-#si besoin change les parametres de resize,history,seuil,maxvalue
-#pour telercharger les videos, run le fichier telechargement.py (run le le premier car ça prend un peu de temps)
