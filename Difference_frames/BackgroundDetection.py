@@ -131,10 +131,12 @@ def productionVideos(video_path:str,dossier_sortie:str):
 
         # Le début et la fin de la période choisis de manière à bien encadrer l'action
         period_begin = math.floor(period[0]/fps) - 1
+        period_begin = period_begin if period_begin >= 0 else 0
         period_end = math.floor(period[-1]/fps) + 2
 
         # Nom de sortie pour chaque vidéo
-        out_path = f"{dossier_sortie}{period_begin//60}:{period_begin%60}-{period_end//60}:{period_end%60}.mp4"
+        adapt_time_display = lambda t: "" if t > 9 else "0" 
+        out_path = f"{dossier_sortie}/{period_begin//60}:{adapt_time_display(period_begin%60)}{period_begin%60}-{period_end//60}:{adapt_time_display(period_end%60)}{period_end%60}.mp4"
 
         # Création de la vidéo coupé  
         cut_ffmpeg(video_path,
@@ -149,13 +151,20 @@ def productionVideos(video_path:str,dossier_sortie:str):
 
 def main():
     dossier_videos = os.path.join(os.getcwd(),"Difference_frames/recording_1080p/")
-    output_path = os.path.join(os.getcwd(),"Difference_frames/output_activity/")
+    general_output_path = os.path.join(os.getcwd(),"Difference_frames/output_activity/")
+
 
     tous_les_fichiers = os.listdir(dossier_videos)
-    liste_videos = [dossier_videos + f for f in tous_les_fichiers if f.lower().endswith(".mp4")]
+    liste_videos = [f for f in tous_les_fichiers if f.lower().endswith(".mp4")]
+
     
     start_time=time.time() 
-    productionVideos(video_path=liste_videos[0],dossier_sortie=output_path)
+    for vid_name in liste_videos:
+        output_path = os.path.join(general_output_path,vid_name[0:-4])
+        if (not os.path.isdir(output_path)):
+            os.mkdir(output_path)
+        video_path = os.path.join(dossier_videos,vid_name)
+        productionVideos(video_path=video_path,dossier_sortie=output_path)
     end_time=time.time()
 
     print("Le code a duré",end_time-start_time)
