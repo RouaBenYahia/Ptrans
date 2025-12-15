@@ -152,7 +152,7 @@ def productionVideos(video_path:str,dossier_sortie:str):
 def main():
     dossier_videos = os.path.join(os.getcwd(),"Video_processing/recording_1080p/")
     general_output_path = os.path.join(os.getcwd(),"Video_processing/output_activity/")
-
+    
     tous_les_fichiers = os.listdir(dossier_videos)
     liste_videos = [f for f in tous_les_fichiers if f.lower().endswith(".mp4")]
 
