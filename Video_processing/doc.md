@@ -4,7 +4,7 @@
 `BackgroundDetection.py` is a Python script that automatically detects periods of activity in videos and generates the corresponding clips.  
 `parameters.py` is a Python file that defines the parameters used by the algorithm.  
 
-The project uses:  
+This step  uses:  
 - **OpenCV** for motion detection using background subtraction.  
 - **FFmpeg** to decode and extract the relevant frames.  
 
