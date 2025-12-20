@@ -1,0 +1,4 @@
+cvat-sdk>=2.8.0
+python-dotenv>=1.0.0
+ultralytics==8.3.240
+ultralytics-thop==2.0.18

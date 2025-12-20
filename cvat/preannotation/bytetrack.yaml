@@ -1,0 +1,8 @@
+tracker_type: bytetrack
+
+track_high_thresh: 0.25   # High confidence detection threshold
+track_low_thresh: 0.1     # Low confidence (for recovery)
+new_track_thresh: 0.25    # Min confidence to start new track
+track_buffer: 50          # Frames to keep lost tracks (increase for occlusions)
+match_thresh: 0.8         # IoU threshold for matching
+fuse_score: true
