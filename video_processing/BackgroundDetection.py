@@ -1,12 +1,12 @@
+from pathlib import Path
 import cv2
 import numpy as np
-import time
 from tqdm import tqdm
 import subprocess
-from parametres import *
-import os
 import math
-from parametres import *
+import argparse
+from video_processing.parametres import motion_threshold, min_activity_frames, history, varThresold, resize_to, seuil, maxvalue, gap
+from common.utils import find_mp4_files
 
 
 # sudo snap install ffmpeg
@@ -21,7 +21,6 @@ def cut_ffmpeg(input:str, start, end, output:str):
     ]
     subprocess.run(cmd)
 
-
 def CaracteristiquesVideo(video_path):
     cap = cv2.VideoCapture(video_path)
     if not cap.isOpened():
@@ -33,7 +32,10 @@ def CaracteristiquesVideo(video_path):
     return fps, total_frames
 
 
-def detectActivityPeriod(video_path,motion_threshold=motion_threshold,min_activity_frames=min_activity_frames,history=history,varThresold=varThresold, resize_to = resize_to,seuil=seuil,maxvalue=maxvalue):
+def detectActivityPeriod(video_path, motion_threshold=motion_threshold,
+                         min_activity_frames=min_activity_frames,
+                         history=history,varThresold=varThresold, 
+                         resize_to = resize_to,seuil=seuil,maxvalue=maxvalue):
     cap=cv2.VideoCapture(video_path)
     activity_periods = []
     motion_frames=[]
@@ -106,13 +108,17 @@ def detectActivityPeriod(video_path,motion_threshold=motion_threshold,min_activi
 def RemplirFrames (video_path,gap=gap):
     filled_frames = []    
     motion_frames=detectActivityPeriod(video_path,motion_threshold=motion_threshold,min_activity_frames=min_activity_frames,history=history,varThresold=varThresold, resize_to = resize_to,seuil=seuil,maxvalue=maxvalue)
+    
+    if not motion_frames: 
+        return filled_frames
+
     current_frames = [motion_frames[0]]
     for i in range(1,len(motion_frames)):
         prev=current_frames[-1]
         curr=motion_frames[i]
         if curr-prev<=gap:
             current_frames.extend(list(range(prev+1, curr+1)))
-        elif curr-prev>= gap:
+        elif curr-prev > gap:
             filled_frames.append(current_frames)
             current_frames = [curr] 
     filled_frames.append(current_frames)
@@ -122,7 +128,7 @@ def RemplirFrames (video_path,gap=gap):
 
 def productionVideos(video_path:str,dossier_sortie:str):
     fps,_=CaracteristiquesVideo(video_path)
-    filled_frames=RemplirFrames(video_path,gap=1800)
+    filled_frames=RemplirFrames(video_path,gap)
 
     # Parcourir chaque période dans filled_frames
     for vid_idx, period in enumerate(filled_frames):
@@ -150,23 +156,58 @@ def productionVideos(video_path:str,dossier_sortie:str):
 
 
 def main():
-    dossier_videos = os.path.join(os.getcwd(),"Video_processing/recording_1080p/")
-    general_output_path = os.path.join(os.getcwd(),"Video_processing/output_activity/")
-    
-    tous_les_fichiers = os.listdir(dossier_videos)
-    liste_videos = [f for f in tous_les_fichiers if f.lower().endswith(".mp4")]
+    parser = argparse.ArgumentParser(
+        description='Detect activity periods in videos and extract clips.'
+    )
+    parser.add_argument(
+        'input_path',
+        type=str,
+        help='Path to the input directory containing videos or path to a single video file'
+    )
+    parser.add_argument(
+        '-o', '--output',
+        type=str,
+        default=None,
+        help='Path to the output directory (default: output_vids in the same directory as input)'
+    )
 
-    
-    start_time=time.time() 
-    for vid_name in liste_videos:
-        output_path = os.path.join(general_output_path,vid_name[0:-4])
-        if (not os.path.isdir(output_path)):
-            os.mkdir(output_path)
-        video_path = os.path.join(dossier_videos,vid_name)
-        productionVideos(video_path=video_path,dossier_sortie=output_path)
-    end_time=time.time()
+    args = parser.parse_args()
 
-    print("Le code a duré",end_time-start_time)
+    # Determine input path
+    input_path = Path(args.input_path).resolve()
+
+    # Determine output path
+    if args.output:
+        general_output_path = Path(args.output).resolve()
+    else:
+        # Default: output_vids directory in the same parent directory as input
+        if input_path.is_file():
+            general_output_path = input_path.parent / "output_vids"
+        else:
+            general_output_path = input_path.parent / "output_vids"
+
+    # Create output directory if it doesn't exist
+    general_output_path.mkdir(parents=True, exist_ok=True)
+
+    # Get list of videos
+    if input_path.is_file():
+        # Single video file
+        liste_videos = [input_path]
+        dossier_videos = input_path.parent
+    elif input_path.is_dir():
+        # Directory of videos
+        liste_videos = find_mp4_files(input_path)
+        dossier_videos = input_path
+    else:
+        print(f"Error: {input_path} is neither a file nor a directory")
+        return
+
+    # Process each video
+    for vid in tqdm(liste_videos):
+        output_path = general_output_path / vid.stem
+        output_path.mkdir(parents=True, exist_ok=True)
+        video_path = dossier_videos / vid.name if input_path.is_dir() else vid
+        productionVideos(video_path=str(video_path), dossier_sortie=str(output_path))
 
 
 
