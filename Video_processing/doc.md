@@ -11,11 +11,11 @@ This step  uses:
 ---
 
 ## Prerequisites
-- **Python < 3.11**  
+- **Python < 3.11**
 - Install the required dependencies:
 ```bash
-pip install opencv-python tqdm numpy
-````
+pip install -r video_processing/requirements.txt
+```
 
 * **FFmpeg installation**
 
@@ -37,7 +37,7 @@ ffmpeg -version
 ## Project Structure
 
 ```text
-Video_processing/
+video_processing/
 │
 ├─ BackgroundDetection.py   # Main script
 ├─ parameters.py            # Algorithm parameters
@@ -49,16 +49,37 @@ Video_processing/
 
 ## Usage
 
-1. Place the videos in `Video_processing/recording_1080p/`.
-2. Run the main script:
+Run the script with an input path (either a video file or a directory containing videos):
 
 ```bash
-python BackgroundDetection.py
+python -m video_processing.BackgroundDetection <input_path> [options]
 ```
 
-3. The clips will be generated in `Video_processing/output_activity/<video_name>/`.
+### Arguments
 
-## Parameters Explanation
+- `input_path` (required): Path to the input directory containing videos or path to a single video file
+- `-o`, `--output` (optional): Path to the output directory. If not specified, defaults to `output_vids` in the same directory as the input
+
+### Examples
+
+Process all videos in a directory (output goes to `../output_vids/`):
+```bash
+python -m video_processing.BackgroundDetection /path/to/videos/
+```
+
+Process a single video file (output goes to `/path/to/output_vids/`):
+```bash
+python -m video_processing.BackgroundDetection /path/to/video.mp4
+```
+
+Process videos with a custom output directory:
+```bash
+python -m video_processing.BackgroundDetection /path/to/videos/ -o /path/to/custom/output/
+```
+
+The clips will be generated in `<output_directory>/<video_name>/`.
+
+## Parameters
 
 The algorithm parameters are defined in `parameters.py`. Here are the parameters and their meaning:
 

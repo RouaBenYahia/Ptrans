@@ -18,5 +18,3 @@ if response.status_code == 200:
     print("Téléchargement terminé :", output_path)
 else:
     print(" Échec du téléchargement, status code :", response.status_code)
-
-#5363.232 seconds

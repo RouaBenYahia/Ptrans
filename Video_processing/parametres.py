@@ -1,10 +1,8 @@
-video_path = "/home/ETUDIANT/e24a519w/Bureau/Ptrans/ptrans-2024-2025/Difference_frames/video1Test.mp4"
-sortie = "videos_sorties/"
-motion_threshold=0.02
-min_activity_frames=3
-gap=1800
-history=300
-varThresold=50
+motion_threshold=0.015
+min_activity_frames=5
+gap=300
+history=900
+varThresold=40
 resize_to= (80, 45)
 seuil=200
 maxvalue=255
