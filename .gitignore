@@ -71,4 +71,5 @@ docker-compose.override.yml
 *.log
 logs/
 
-cvat-deploy/hosts.ini
+cvat/cvat_deploy/hosts.ini
+*.pt
