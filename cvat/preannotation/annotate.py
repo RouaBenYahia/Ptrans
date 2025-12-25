@@ -5,7 +5,7 @@ from typing import Optional
 from ultralytics import YOLO
 
 print("Loading YOLO model...")
-model_path = "yolo11s.pt"
+model_path = "yolo11x.pt"
 model = YOLO(model_path)
 model.to('cuda')
 print("Model loaded.")
@@ -21,9 +21,8 @@ def preannotate(video_path, tracker_config: Optional[str] = "bytetrack.yaml"):
         conf=0.25,
         iou=0.45,
         imgsz=640,
-        device=0,
+        device="cuda:0",
         stream=True,
-        persist=True,
         tracker=tracker_config,
         verbose=False,
         show=False
@@ -31,7 +30,7 @@ def preannotate(video_path, tracker_config: Optional[str] = "bytetrack.yaml"):
 
     for frame_idx, result in enumerate(tracking_results):
         frame_count += 1
-        
+
         if result.boxes.id is not None:
             for track_id, bbox, conf in zip(
                 result.boxes.id.int().cpu().tolist(),

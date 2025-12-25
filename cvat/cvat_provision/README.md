@@ -47,6 +47,18 @@ The script creates a project with:
   python -m cvat.cvat_provision.provision_project /path/to/video/folder --preannotate
   ```
 
+- `--chunk-size`: Set the number of frames per job in CVAT tasks (default: 300). This determines how many frames are grouped together in each annotation job, which affects the workflow and loading performance in CVAT.
+
+  Example with custom chunk size:
+  ```bash
+  python -m cvat.cvat_provision.provision_project /path/to/video/folder --chunk-size 500
+  ```
+
+  Example combining both options:
+  ```bash
+  python -m cvat.cvat_provision.provision_project /path/to/video/folder --preannotate --chunk-size 500
+  ```
+
 ### Preannotation
 
 The `--preannotate` flag enables automatic object detection and tracking:

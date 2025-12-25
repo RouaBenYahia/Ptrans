@@ -22,7 +22,7 @@ def create_cvat_tracks_from_detection(tracks_data, person_label_id, keyframe_int
                     type="rectangle",
                     frame=frame_idx,
                     points=[float(x1), float(y1), float(x2), float(y2)],
-                    outside=False,
+                    outside=frame_idx == last_frame,
                     occluded=False,
                 )
             )

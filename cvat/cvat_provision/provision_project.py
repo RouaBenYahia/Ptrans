@@ -26,7 +26,6 @@ CVAT_URL = os.getenv("CVAT_URL")
 CVAT_USERNAME = os.getenv("CVAT_USERNAME")
 CVAT_PASSWORD = os.getenv("CVAT_PASSWORD")
 PROJECT_NAME = os.getenv("PROJECT_NAME", "Ptrans_flow_detection_2025")
-CHUNK_SIZE = 900
 
 
 def validate_environment():
@@ -163,14 +162,22 @@ def upload_preannotations(task: Task, video_path: Path, person_label_id: int):
         traceback.print_exc()
 
 
-def create_task_for_video(client, project: Project, video_path: Path, base_folder: Path, enable_preannotation: bool = False):
+def create_task_for_video(client, project: Project, video_path: Path, base_folder: Path, enable_preannotation: bool = False, chunk_size: int = 300):
     """
     Create a CVAT task for a video file if it doesn't already exist.
     Optionally run preannotation on the video.
+
+    Args:
+        client: CVAT client object
+        project: CVAT project object
+        video_path: Path to the video file
+        base_folder: Base folder for computing relative paths
+        enable_preannotation: Whether to run YOLO preannotation on the video
+        chunk_size: Number of frames per job (default: 300)
     """
     # Create task name from relative path
     relative_path = video_path.relative_to(base_folder)
-    task_name = str(relative_path).replace(os.sep, "_").replace(".mp4", "").replace(".MP4", "")
+    task_name = "polytech/" + str(relative_path).replace(os.sep, "_").replace(".mp4", "").replace(".MP4", "")
 
     # Check if task already exists
     existing_task = task_exists(project, task_name)
@@ -196,7 +203,7 @@ def create_task_for_video(client, project: Project, video_path: Path, base_folde
     task_spec = {
         "name": task_name,
         "project_id": project.id,
-        "segment_size": CHUNK_SIZE,
+        "segment_size": chunk_size,
     }
 
     task = client.tasks.create_from_data(
@@ -220,13 +227,14 @@ def create_task_for_video(client, project: Project, video_path: Path, base_folde
     return task
 
 
-def provision_cvat(video_folder: Path, enable_preannotation: bool = False):
+def provision_cvat(video_folder: Path, enable_preannotation: bool = False, chunk_size: int = 300):
     """
     Main provisioning function.
 
     Args:
         video_folder: Path to folder containing MP4 video files
         enable_preannotation: Whether to run YOLO preannotation on videos
+        chunk_size: Number of frames per job (default: 300)
     """
     print(f"\n{'='*60}")
     print(f"CVAT Provisioning Script")
@@ -274,7 +282,7 @@ def provision_cvat(video_folder: Path, enable_preannotation: bool = False):
         existing_count = 0
 
         for video_path in tqdm(mp4_files):
-            result = create_task_for_video(client, project, video_path, video_folder, enable_preannotation)
+            result = create_task_for_video(client, project, video_path, video_folder, enable_preannotation, chunk_size)
             if result:
                 # Check if it was just created or already existed
                 if task_exists(project, result.name):
@@ -309,10 +317,17 @@ def main():
         help="Enable YOLO preannotation (runs object tracking on videos and uploads to CVAT)"
     )
 
+    parser.add_argument(
+        "--chunk-size",
+        type=int,
+        default=300,
+        help="Number of frames per job (default: 300)"
+    )
+
     args = parser.parse_args()
 
     try:
-        provision_cvat(args.video_folder, enable_preannotation=args.preannotate)
+        provision_cvat(args.video_folder, enable_preannotation=args.preannotate, chunk_size=args.chunk_size)
     except KeyboardInterrupt:
         print("\n\nOperation cancelled by user")
         sys.exit(1)
