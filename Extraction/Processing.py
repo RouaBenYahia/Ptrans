@@ -31,7 +31,7 @@ def RemplirCSV():
                         looking = ''  # vide si pas trouvé
                     outside=box.get('outside')
                     occluded=box.get('occluded')   
-                    xtl=box.get('xrl') 
+                    xtl=box.get('xtl') 
                     ytl=box.get('ytl') 
                     xbr=box.get('xbr') 
                     ybr=box.get('ybr')     
