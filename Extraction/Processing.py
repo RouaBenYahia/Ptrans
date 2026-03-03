@@ -3,13 +3,14 @@ import csv
 import glob
 import xml.etree.ElementTree as ET
 diretory_path=os.path.join(os.path.dirname(__file__), "Annotations")
+#maybe the "supprimer les xml dans un autre fichier "
 def createCSVFiles():
     for xml_file in glob.glob(os.path.join(diretory_path, '*.xml')):
         base_name = os.path.splitext(os.path.basename(xml_file))[0]
         csv_file = os.path.join(diretory_path, base_name + '.csv')
         with open(csv_file, 'w', newline='', encoding='utf-8') as f:
             writer = csv.writer(f)
-            writer.writerow(['id', 'frame','Looking','occluded','outside','xtl','ytl','xbr','ybr'])  
+            writer.writerow(['id', 'frame','Looking','outside','occluded','xtl','ytl','xbr','ybr'])  
         print(f"Fichier CSV créé : {csv_file}")
 
 def RemplirCSV():
@@ -39,9 +40,16 @@ def RemplirCSV():
 
     print(f"Données ajoutées dans : {csv_file}")
 
+
+def SupprimerXml(dossier):
+    fichiers_xml = glob.glob(os.path.join(dossier, "*.xml"))
+    for fichier in fichiers_xml:
+        os.remove(fichier)
+        print(f"{fichier} supprimé")
 def main():
     createCSVFiles()
     RemplirCSV()
+    SupprimerXml(dossier=diretory_path)
 
 if __name__ == "__main__":
     main()            
