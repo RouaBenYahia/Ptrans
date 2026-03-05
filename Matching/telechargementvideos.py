@@ -1,6 +1,6 @@
 import requests
 
-url = "https://uncloud.univ-nantes.fr/public.php/dav/files/kjHrHkNXTicdx5g/?accept=zip"
+url = "https://uncloud.univ-nantes.fr/public.php/dav/files/kjHrHkNXTicdx5g/Processed%20file/Main%20videos/?accept=zip"
 output_path = "videos.zip"
 
 headers = {

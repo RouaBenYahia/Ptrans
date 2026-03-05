@@ -4,6 +4,8 @@ import sys
 from cvat_sdk import make_client
 import os
 import zipfile
+import requests 
+
 
 
 load_dotenv()
@@ -61,7 +63,6 @@ def getAnnotations(project):
         task.export_dataset(format_name="CVAT for video 1.1",filename=f"{diretory_path}\\annotation_{safe_name}.zip",include_images=False)
         print(f"Tâche {task_name} exportée")
 
-
 def unzip_and_rename_xml(folder_path):
     for file_name in os.listdir(folder_path):
         if file_name.lower().endswith(".zip"):
@@ -77,7 +78,7 @@ def unzip_and_rename_xml(folder_path):
                         print(f"Créé : {target_path}")
 
             os.remove(zip_path)
-            print(f"Supprimé le ZIP : {file_name}")
+            print(f"Supprimé le ZIP : {file_name}")       
 def main():
     if not os.path.exists(diretory_path):
         os.makedirs(diretory_path)

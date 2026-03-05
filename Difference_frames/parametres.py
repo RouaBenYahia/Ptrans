@@ -1,0 +1,10 @@
+video_path = "E:\\Ptrans\\video_2025-10-20_09-40-06.mp4"
+sortie = "E:\\Ptrans\\videos_sorties\\"
+motion_threshold=0.02
+min_activity_frames=3
+gap=1800
+history=300
+varThresold=50
+resize_to= (80, 45)
+seuil=200
+maxvalue=255
